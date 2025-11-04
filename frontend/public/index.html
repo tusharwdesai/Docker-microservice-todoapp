@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do Page</title>
+  <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f8f9fa;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+        h2 {
+            text-align: center;
+        }
+        form {
+            margin-bottom: 20px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .todo-item {
+            background: #f1f1f1;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+  
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📝 To-Do List</h2>
+
+  <form id="todoForm">
+    <label for="id">Item ID:</label>
+    <input type="text" id="id" name="id" required />
+
+    <label for="name">Item Name:</label>
+    <input type="text" id="name" name="name" required />
+
+    <label for="description">Item Description:</label>
+    <textarea id="description" name="description" required></textarea>
+
+    <button type="submit">Add To-Do</button>
+  </form>
+
+  <div class="todo-list" id="todoList"></div>
+</div>
+<script src="env.js"></script>
+  <script>
+    const API_BASE_URL = window._env_?.API_BASE_URL || "http://127.0.0.1:4000";
+
+    const form = document.getElementById('todoForm');
+    const todoList = document.getElementById('todoList');
+
+    // Load existing todos
+    async function loadTodos() {
+      const res = await fetch(`${API_BASE_URL}/todo`);
+      const todos = await res.json();
+      displayTodos(todos);
+    }
+
+    // Display todos
+    function displayTodos(todos) {
+      todoList.innerHTML = '';
+      todos.forEach(todo => {
+        const div = document.createElement('div');
+        div.className = 'todo-item';
+        div.innerHTML = `
+          <strong>${todo.name}</strong> (ID: ${todo.item_id})<br/>
+          <em>${todo.description}</em>
+        `;
+        todoList.appendChild(div);
+      });
+    }
+
+    // Handle form submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const item_id = form.id.value;
+      const item_name = form.name.value;
+      const item_desc = form.description.value;
+
+      const res = await fetch(`${API_BASE_URL}/submittodoitem`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item_id, item_name, item_desc })
+      });
+
+      if (res.ok) {
+        form.reset();
+        loadTodos();
+      } else {
+        alert('Failed to add item. Please fill all fields.');
+      }
+    });
+
+    loadTodos();
+  </script>
+</body>
+</html>
